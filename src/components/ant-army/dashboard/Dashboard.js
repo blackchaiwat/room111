@@ -14,6 +14,18 @@ import BoxChannel from './BoxChannel';
 import { getDashboard } from '../../../util/dashboard';
 import BoxTopCategory from './BoxTopCategory';
 
+export const channelColor = {
+  'facebook': '#419FF9',
+  'lazada': '#9f0ff1',
+  'shopee': '#FB2D63',
+  'line': '#019E3E',
+  'line oa': '#019E3E',
+  'tiktok': '#042B50',
+  'shopify': '#88d462',
+  'ฝ่ายขาย': '#f3a23a',
+  'unspecified': '#451BFF',
+}
+
 const Dashboard = () => {
   const [data, setData] = useState([]);
   const [isHealth, setIsHealth] = useState(true);
@@ -32,11 +44,9 @@ const Dashboard = () => {
       dateend: filterDate?.endDate || '',
     }
 
-    console.log(formValue);
-
     const res = await getDashboard({ ...formValue });
     setData({ ...res });
-    // setData({ ...mock_dashboard });
+    console.log(res);
   }
 
   useEffect(() => {
@@ -113,13 +123,25 @@ const Dashboard = () => {
                       title="Channel (คำสั่งซื้อ)"
                       id="channel-chart"
                       height={270} 
-                      labels={['Lazada', 'Facebook', 'Shopee', 'TIKTOK']}   
-                      data={data?.stat_summary_by_channel || []}   
+                      labels={data?.stat_summary_by_channel ? data?.stat_summary_by_channel.map((m) => m.channel) : []}   
+                      data={data?.stat_summary_by_channel || []}
+                      colors={data?.stat_summary_by_channel ? data?.stat_summary_by_channel.map((m) => m.channel).map(
+                        (channel) => channelColor[channel.toLowerCase()] || '#000305'
+                        ) : []
+                      }
                     />
                   </Col>
 
                   <Col lg="12" xl="7">
-                    <BoxChannel data={data} height={270} />
+                    <BoxChannel 
+                      data={data}
+                      height={270} 
+                      labels={data?.stat_summary_by_channel ? data?.stat_summary_by_channel.map((m) => m.channel) : []}   
+                      colors={data?.stat_summary_by_channel ? data?.stat_summary_by_channel.map((m) => m.channel).map(
+                        (channel) => channelColor[channel.toLowerCase()] || '#000305'
+                        ) : []
+                      } 
+                    />
                   </Col>
 
                   <Col lg="12" xl="5">
@@ -133,7 +155,11 @@ const Dashboard = () => {
                   </Col>
         
                   <Col lg="12" xl="7">
-                    <BoxOrder data={data} height={300} />
+                    <BoxOrder 
+                      data={data} 
+                      height={300} 
+                      labels={data?.stat_order_value ? data?.stat_order_value?.buckets.map((m) => m.label) : []}     
+                    />
                   </Col>
 
                   <Col lg="12" xl="6">

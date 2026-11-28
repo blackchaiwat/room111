@@ -33,3 +33,15 @@ export async function getOrderMaster(params) {
       return { isError: true };
     }
 }
+
+
+export async function getOrderEdit(params) {
+    try {
+      const res = await api.post(URL.ORDER_EDIT, {
+        ...params,
+      });
+      return res.data;
+    } catch (err) {
+      return { isError: true };
+    }
+}

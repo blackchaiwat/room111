@@ -1,13 +1,15 @@
 import { Fragment, useEffect, useState } from 'react';
 import BreadCrumb from '../../../layout/Breadcrumb'
-import { Container, Row, Col, Card, CardBody, CardHeader, Button, Collapse, CardFooter } from 'reactstrap'
+import { Container, Row, Col, Card, CardBody, CardHeader, Button, Collapse, CardFooter, Modal, ModalBody, ModalFooter, Form } from 'reactstrap'
 import DataTable from 'react-data-table-component'
 import { getDate, getDateTime, getFilterDate, toFixed } from '../../../util/helpper';
 import { Filters } from '../../../constant';
 import { BoxCriteriaDate, BoxSearch } from '../criteria/Criteria';
 import { Typeahead } from 'react-bootstrap-typeahead';
 import { Upload } from 'react-feather';
-import { getOrderList, getOrderMaster } from '../../../util/order';
+import { getOrderEdit, getOrderList, getOrderMaster } from '../../../util/order';
+import { BoxError, BoxLoading, BoxSuccess } from '../criteria/BoxAlert';
+import { useForm } from 'react-hook-form';
 
 const customStyles = {
     headCells: {
@@ -21,10 +23,28 @@ const customStyles = {
 const channels = [
     { id: 'Shopee', name: 'Shopee' },
     { id: 'TIKTOK', name: 'TIKTOK' },
+    { id: 'LINE OA', name: 'LINE OA' },
 ];
 
-const repeacts = [];
-const spendings = [];
+const repeacts = [
+    { id: '1', name: '1' },
+    { id: '2', name: '2' },
+    { id: '3', name: '3' },
+    { id: '4', name: '4' },
+    { id: '5', name: '>5' },
+];
+const spendings = [
+    { id: '1', name: '1' },
+    { id: '2', name: '2' },
+    { id: '3', name: '3' },
+    { id: '4', name: '4' },
+    { id: '5', name: '5' },
+    { id: '6', name: '6' },
+    { id: '7', name: '7' },
+    { id: '8', name: '8' },
+    { id: '9', name: '9' },
+    { id: '10', name: '>10' },
+];
 
 const filterList = [
     {
@@ -75,6 +95,8 @@ const OrderResult = () => {
     const [isHealth, setIsHealth] = useState(true);
     const [resetPagination, setResetPagination] = useState(false);
 
+    const [dataEdit, setDataEdit] = useState({});
+    const [openEdit, setOpenEdit] = useState(false);
 
     const [warehouses, setWarehouses] = useState([]);
     const [statusTransfers, setStatusTransfers] = useState([]);
@@ -144,8 +166,8 @@ const OrderResult = () => {
             filterend: filterDate?.endDate || '',
             keyword: _criteria?.keyword || '',
             orderchannel: _criteria.channels.map((m) => m.id) || '',
-            repeacts: _criteria.repeacts.map((m) => m.id) || '',
-            spendings: _criteria.spendings.map((m) => m.id) || '',
+            repeactpurchase: _criteria.repeacts.map((m) => m.id) || '',
+            spending: _criteria.spendings.map((m) => m.id) || '',
             warehouse: _criteria.warehouses.map((m) => m.id) || '',
             deliverystatus: _criteria.statusTransfers.map((m) => m.id) || '',
             paymentstatus: _criteria.statusPayments.map((m) => m.id) || '',
@@ -207,6 +229,16 @@ const OrderResult = () => {
         setIsFilter(false);
     }
 
+    const handleEdit = (row) => {
+        setOpenEdit(true);
+        setDataEdit({ ...row });
+    }
+
+    const onSuccess = () => {
+        setOpenEdit(false);
+        fetch(criteria);
+    }
+
     return (
         <Fragment>
             <BreadCrumb 
@@ -215,6 +247,13 @@ const OrderResult = () => {
                 title="Order"
                 isHealth={isHealth}
                 setIsHealth={setIsHealth}
+            />
+
+            <DialogEdit 
+                open={openEdit}
+                setOpen={setOpenEdit}
+                onSuccess={onSuccess}
+                dataEdit={dataEdit}
             />
 
             <Container fluid={true} style={{ marginTop: '30px' }}>
@@ -298,7 +337,11 @@ const OrderResult = () => {
                             <CardBody>
                                 <div className="table-responsive support-table">
                                     <DataTable
-                                        columns={columns}
+                                        columns={
+                                        columns(
+                                            handleEdit
+                                        )
+                                    }
                                         data={data}
                                         striped={true}
                                         center={true}
@@ -311,6 +354,8 @@ const OrderResult = () => {
                                         }
                                         persistTableHead
                                         paginationResetDefaultPage={resetPagination}
+                                        paginationPerPage={30}
+                                        paginationRowsPerPageOptions={[10, 30, 50, 100]}
                                     />
                                 </div>
                             </CardBody>
@@ -324,7 +369,9 @@ const OrderResult = () => {
 
 export default OrderResult;
 
-const columns = [
+const columns = (
+    handleEdit
+) =>[
     {
         name: "ID No.",
         selector: (row) => row["orderid"],
@@ -393,17 +440,79 @@ const columns = [
         name: "Invoice No",
         selector: (row) => row["invoiceno"],
         sortable: true,
-        center: false,
+        center: true,
         wrap: true,
         minWidth: "200px",
+        cell: (row) => (!row.invoiceno ?
+            <div>
+                <span onClick={() => handleEdit(row)}>
+                <i
+                    className="fa fa-edit"
+                    style={{
+                        width: 35,
+                        fontSize: 16,
+                        padding: 11,
+                        color: "#0307f6",
+                        cursor: 'pointer',
+                    }}
+                ></i>
+                </span>
+            </div> : (
+                <a
+                    href="#"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        handleEdit(row);
+                    }}
+                    style={{
+                        color: '#0307f6',
+                        cursor: 'pointer',
+                        textDecoration: 'underline'
+                    }}
+                >
+                    {row.invoiceno}
+                </a>
+            )
+        )
     },
     {
         name: "Receipt No",
         selector: (row) => row["receiptno"],
         sortable: true,
-        center: false,
+        center: true,
         wrap: true,
         minWidth: "200px",
+        cell: (row) => (!row.receiptno ?
+            <div>
+                <span onClick={() => handleEdit(row)}>
+                <i
+                    className="fa fa-edit"
+                    style={{
+                        width: 35,
+                        fontSize: 16,
+                        padding: 11,
+                        color: "#0307f6",
+                        cursor: 'pointer',
+                    }}
+                ></i>
+                </span>
+            </div> : (
+                <a
+                    href="#"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        handleEdit(row);
+                    }}
+                    style={{
+                        color: '#0307f6',
+                        cursor: 'pointer',
+                        textDecoration: 'underline'
+                    }}
+                >
+                    {row.receiptno}
+                </a>
+            )
+        )
     },
     {
         name: "Delivery No",
@@ -470,3 +579,98 @@ const columns = [
         minWidth: "400px",
     },
 ]
+
+
+export const DialogEdit = ({ open, setOpen, onSuccess, dataEdit }) => {
+    const { register, handleSubmit, formState: { errors }, setValue, watch, reset } = useForm();
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(false);
+    const [errorText, setErrorText] = useState('');
+    const [success, setSuccess] = useState(false);
+
+    const fetch = (_dataEdit) => {
+        reset();
+
+        if (_dataEdit) {
+            setValue('orderid', _dataEdit.orderid);
+            setValue('invoiceno', _dataEdit?.invoiceno || '');
+            setValue('receiptno', _dataEdit?.receiptno || '');
+        }
+    }
+
+    useEffect(() => {
+        fetch(dataEdit);
+    }, [dataEdit])
+
+    const onSubmit = async (data) => {
+        const res = await getOrderEdit({ ...data });
+        setLoading(false);
+        if (res?.result === 'error') {
+            setError(true);
+            setErrorText('เกิดข้อผิดพลาด ไม่สามารถบันทึกข้อมูลได้');
+        } else {
+            setSuccess(true);
+        }
+    };
+    
+    const onSubmitSuccess = () => {
+        setSuccess(false);
+        onSuccess();
+    }
+
+    return (<>
+
+        <BoxLoading open={loading} setOpen={setLoading} />
+        <BoxError open={error} setOpen={setError} text={errorText} />
+        <BoxSuccess open={success} setOpen={onSubmitSuccess} />
+
+        <Modal isOpen={open} toggle={() => setOpen(false)} centered>
+            <ModalBody style={{ paddingTop: '30px', paddingBottom: '20px' }}>
+                <Form className="needs-validation" noValidate="" onSubmit={handleSubmit(onSubmit)}>
+                    <h5>แก้ไขข้อมูล</h5>
+                    <Row className='my-2 g-4'>
+                        <Col md='12'>
+                            <h6 className='mb-2'>Invoice No *</h6>
+                            <input 
+                                className={`form-control ${errors.invoiceno && 'is-invalid'} mb-1`}
+                                id="invoiceno"
+                                type="text"
+                                placeholder='Invoice No'
+                                style={{ border: errors.invoiceno ? '1px solid red' : '1px solid #D1D1D1', padding: '14px' }}
+                                {...register('invoiceno', {
+                                    required: true,
+                                })}
+                            />
+                            <span className="text-danger">{errors.invoiceno && (errors.invoiceno.message || 'กรุณากรอก Invoice No')}</span>
+                        </Col>
+
+                        <Col md='12'>
+                            <h6 className='mb-2'>Receipt No *</h6>
+                            <input 
+                                className={`form-control ${errors.receiptno && 'is-invalid'} mb-1`}
+                                id="invoiceno"
+                                type="text"
+                                placeholder='Receipt No'
+                                style={{ border: errors.receiptno ? '1px solid red' : '1px solid #D1D1D1', padding: '14px' }}
+                                {...register('receiptno', {
+                                    required: true,
+                                })}
+                            />
+                            <span className="text-danger">{errors.receiptno && (errors.receiptno.message || 'กรุณากรอก Receipt No')}</span>
+                        </Col>
+                    </Row>
+                </Form>
+            </ModalBody>
+
+            <ModalFooter>
+                <Button color="secondary" onClick={() => setOpen(false)}>
+                    ยกเลิก
+                </Button>
+
+                <Button color="primary" onClick={handleSubmit(onSubmit)}>
+                    ยืนยัน
+                </Button>
+            </ModalFooter>
+        </Modal>
+    </>)
+}

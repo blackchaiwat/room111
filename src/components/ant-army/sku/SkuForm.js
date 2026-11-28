@@ -40,6 +40,10 @@ const SkuForm = () => {
     const [masterCategory, setMasterCategory] = useState([]);
     const [masterSellingUnit, setMasterSellingUnit] = useState([]);
     const [masterSaleType, setMasterSaleType] = useState([]);
+    const masterItemType = [
+        { itemtypecode: "Product", itemtypename: "Product"},
+        { itemtypecode: "Bundle", itemtypename: "Bundle"},
+    ]
     
 
     const getMaster = async () => {
@@ -135,7 +139,7 @@ const SkuForm = () => {
                 <div style={{ maxWidth: '700px' }}>
                     <Form className="needs-validation" noValidate="" onSubmit={handleSubmit(onSubmit)}>
                         <Row className='mb-4 g-4'>
-                            <Col md='12'>
+                            <Col md='6'>
                                 <h6 className='mb-3'>Products Type*</h6>
                                 <div style={{ display: 'flex', gap: 5, marginBottom: '-14px' }}>
                                     {masterProductType.map((m, i) => (
@@ -158,6 +162,22 @@ const SkuForm = () => {
                                         </div>
                                     ))}
                                 </div>
+                            </Col>
+
+                            <Col md='6'>
+                                <h6 className='mb-2'>Type*</h6>
+                                <select 
+                                    className={`form-select ${errors.itemtype && 'is-invalid'} mb-1`}
+                                    id="itemtype"
+                                    style={{ border: errors.itemtype ? '1px solid red' : '1px solid #D1D1D1', padding: '14px' }}
+                                    {...register('itemtype', { required: true })} 
+                                >
+                                    <option value="" hidden>- - Select Type - -</option>
+                                    {masterItemType.map((m) => (
+                                        <option key={m.itemtypecode} value={m.itemtypecode}>{m.itemtypename}</option>
+                                    ))}
+                                </select>
+                                <span className="text-danger">{errors.itemtype && "กรุณาเลือก Type"}</span>
                             </Col>
 
                             <Col md='6'>

@@ -10,6 +10,7 @@ const URL = {
     ORDER_LIST: `${URL_ENDPOINT}/${path}/api/cms/order/list`,
     ORDER_DETAIL: `${URL_ENDPOINT}/${path}/api/cms/order/detail`,
     ORDER_MASTER: `${URL_ENDPOINT}/${path}/api/cms/order/masterdata`,
+    ORDER_EDIT: `${URL_ENDPOINT}/${path}/api/cms/order/additional/edit`,
 
     PRODUCT_LIST: `${URL_ENDPOINT}/${path}/api/cms/zortproduct/list`,
     PRODUCT_MASTER: `${URL_ENDPOINT}/${path}/api/cms/product/masterdata`,
