@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Chart from 'react-apexcharts'
 
-export default function BoxChartPie({ title = '', id = '', height = 270, data = [], labels = [] }){
+export default function BoxChartPie({ title = '', id = '', height = 270, data = [], labels = [], colors = [] }){
     const [series, setSeries] = useState([]);
 
     useEffect(() => {
@@ -11,14 +11,15 @@ export default function BoxChartPie({ title = '', id = '', height = 270, data = 
             list.push(find?.count || 0);
         })
         setSeries(list);
-    }, [labels, data])
+
+    }, [labels, data, colors])
 
     const opt = {
         chart: {
             type: 'donut',
             height: height
         },
-        colors:['#9f0ff1', '#419FF9', '#FB2D63', '#042B50', '#51BB25', '#AA1A1A', '#4378FF', '#019E3E', '#FF02CC', '#ECC52E', '#451BFF'],
+        colors:colors,
         labels: labels,
         plotOptions: {
             pie: {

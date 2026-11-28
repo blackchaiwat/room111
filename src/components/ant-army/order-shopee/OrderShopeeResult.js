@@ -282,6 +282,8 @@ const OrderShopeeResult = () => {
                                         }
                                         persistTableHead
                                         paginationResetDefaultPage={resetPagination}
+                                        paginationPerPage={30}
+                                        paginationRowsPerPageOptions={[10, 30, 50, 100]}
                                     />
                                 </div>
                             </CardBody>

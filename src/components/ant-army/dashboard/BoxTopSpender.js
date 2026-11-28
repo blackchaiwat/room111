@@ -4,6 +4,8 @@ import DataTable from 'react-data-table-component'
 import { toFixed } from '../../../util/helpper';
 import { Upload } from 'react-feather';
 import { useNavigate } from 'react-router';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 const customStyles = {
     headCells: {
@@ -60,10 +62,34 @@ export default function BoxTopSpender({ data }){
         return list;
     }
 
+    const onClickExport = () => {
+        const headers = ['No.', 'Name', 'Repeat purchase', 'Spending', 'Phone', 'Address City', 'Product'];
+        const body = [];
+
+        const list = data?.stat_top_spender;
+        list.forEach((f, i) => {
+            body.push([i+1, f?.customername || '', f?.ordercount || 0, f?.totalspent || 0, f?.phone || '', '', ''])
+        })
+        const worksheetData = [headers, ...body];
+
+        const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+
+        const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+
+        const date = new Date();
+        const formatDate = date.toISOString().slice(0, 10).replace(/-/g, '');
+        const fileName = `Top 10 Spender_${formatDate}.xlsx`;
+        saveAs(blob, fileName);
+    }
+
     return (<div>
         <div style={{ display: 'flex', marginBottom: '14px', justifyContent: 'space-between', alignItems: 'center' }}>
             <h5 style={{ fontWeight: 600 }}>Top 10 Spender</h5>
-            <Button color="primary" outline className='btn-js1 text-center' style={{ maxWidth: 300, display: 'flex', alignItems: 'center' }}><Upload size={18} style={{ marginRight: '5px' }} /> Generate Report</Button>
+            <Button onClick={onClickExport} color="primary" outline className='btn-js1 text-center' style={{ maxWidth: 300, display: 'flex', alignItems: 'center' }}><Upload size={18} style={{ marginRight: '5px' }} /> Generate Report</Button>
         </div>
 
         <div className="table-responsive support-table" style={{ maxHeight: '250px' }}>

@@ -3,6 +3,8 @@ import Chart from 'react-apexcharts'
 import { Button } from 'reactstrap';
 import { Upload } from 'react-feather';
 import { toFixed } from '../../../util/helpper';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 export default function BoxRepeat({ data, height }){
     const labels = ['1st', '2nd', '3rd', '4th', '5th', '6th+'];
@@ -10,16 +12,16 @@ export default function BoxRepeat({ data, height }){
     const [series, setSeries] = useState([]);
 
     useEffect(() => {
-        const list = (data?.dashboard_repeatpurchase?.stat || []);
+        const list = (data?.stat_repeat_frequency || []);
         const result = [];
         labels.forEach((f) => {
-            const find = list.find((m) => (m?.title || '').toLowerCase() === f.toLowerCase());
-            result.push(find?.value || 0);
+            const find = list.find((m) => (m?.label || '').toLowerCase() === f.toLowerCase());
+            result.push(find?.customers || 0);
         })
 
         const _series = [
             {
-                name: 'People',
+                name: 'จำนวนคน',
                 data: result
             },
         ]
@@ -66,7 +68,7 @@ export default function BoxRepeat({ data, height }){
         },
         yaxis: {
             title: {
-                text: 'จำนวน(คน)'
+                text: 'จำนวน (คน)'
             },
         },
         fill: {
@@ -84,10 +86,34 @@ export default function BoxRepeat({ data, height }){
         }
     }
 
+     const onClickExport = () => {
+            const headers = ['No.', 'Time', 'People'];
+            const body = [];
+    
+            const list = data?.stat_repeat_frequency;
+            list.forEach((f, i) => {
+                body.push([i+1, f?.label || '', f?.customers || 0])
+            })
+            const worksheetData = [headers, ...body];
+    
+            const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+    
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+    
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+    
+            const date = new Date();
+            const formatDate = date.toISOString().slice(0, 10).replace(/-/g, '');
+            const fileName = `Repeat purchase (Time)_${formatDate}.xlsx`;
+            saveAs(blob, fileName);
+        }
+
     return (<div>
         <div style={{ display: 'flex', marginBottom: '14px', justifyContent: 'space-between', alignItems: 'center' }}>
             <h5 style={{ fontWeight: 600 }}>Repeat purchase</h5>
-            <Button color="primary" outline className='btn-js1 text-center' style={{ maxWidth: 300, display: 'flex', alignItems: 'center' }}><Upload size={18} style={{ marginRight: '5px' }} /> Generate Report</Button>
+            <Button onClick={onClickExport} color="primary" outline className='btn-js1 text-center' style={{ maxWidth: 300, display: 'flex', alignItems: 'center' }}><Upload size={18} style={{ marginRight: '5px' }} /> Generate Report</Button>
         </div>
         <div id="repeat-chart">
             {opt && series && (

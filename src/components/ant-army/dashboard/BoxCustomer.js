@@ -3,17 +3,23 @@ import Chart from 'react-apexcharts'
 import { Button } from 'reactstrap';
 import { Upload } from 'react-feather';
 import { toFixed } from '../../../util/helpper';
+import { channelColor } from './Dashboard';
 
 export default function BoxCustomer({ data, height }){
     const [labels, setLabels] = useState([]);
     const [series, setSeries] = useState([]);
-
+    const [colors, setColors] = useState([]);
     
     useEffect(() => {
         const list2 = (data?.stat_purchase_by_date_channel || []);
 
         const datelist = [...new Set(list2.map((m) => m.date))];
         const channellist = [...new Set(list2.map((m) => m.channel))];
+        const colorList = channellist.map(
+            (channel) => channelColor[channel.toLowerCase()] || '#000305'
+        );
+        setColors(colorList);
+        
         const list = [];
         datelist.forEach((f) => {
           const channel = [];
@@ -98,7 +104,7 @@ export default function BoxCustomer({ data, height }){
         xaxis: {
           type: 'datetime'
         },
-        colors: ['#9f0ff1', '#419FF9', '#FB2D63'],
+        colors: colors,
         yaxis: {
           title: {
             text: 'จำนวน',

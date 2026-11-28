@@ -2,29 +2,28 @@ import React, { useEffect, useState } from 'react';
 import Chart from 'react-apexcharts'
 import { toFixed } from '../../../util/helpper';
 
-export default function BoxOrder({ data, height }){
-    const labels = ['<10,000', '10,001-50,000', '50,001-100,000', '100,001-200,000', '200,001-300,000', '300,001+'];
+export default function BoxOrder({ data, height, labels = [] }){
     const [result, setResult] = useState([]);
     const [series, setSeries] = useState([]);
 
     useEffect(() => {
-        const list = (data?.dashboard_ordervalue?.stat || []);
+        const list = (data?.stat_order_value?.buckets || []);
         const result = [];
         labels.forEach((f) => {
-            const find = list.find((m) => (m?.title || '').toLowerCase() === f.toLowerCase());
-            result.push(find?.value || 0);
+            const find = list.find((m) => (m?.label || '').toLowerCase() === f.toLowerCase());
+            result.push(find?.orders || 0);
         })
 
         const _series = [
             {
-                name: 'Order',
+                name: 'จำนวน Order',
                 data: result
             },
         ]
 
         setResult(result);
         setSeries(_series);
-    }, [data])
+    }, [data, labels])
     
     const total = result.reduce((a, b) => a + b, 0);
 
@@ -64,7 +63,7 @@ export default function BoxOrder({ data, height }){
         },
         yaxis: {
             title: {
-                text: 'จำนวน(Order)'
+                text: 'จำนวน (Order)'
             },
         },
         fill: {
@@ -84,7 +83,7 @@ export default function BoxOrder({ data, height }){
 
     return (<div>
         <div style={{ display: 'flex', marginBottom: '14px', alignItems: 'center' }}>
-            <h5 style={{ fontWeight: 600 }}>Average Order Value {toFixed((data?.dashboard_avgorder?.stat || [])?.[0]?.value || 0)} THB</h5>
+            <h5 style={{ fontWeight: 600 }}>Average Order Value {toFixed(data?.stat_order_value?.average || 0, 2)} THB</h5>
             <h6 style={{ marginLeft: '10px', fontWeight: 600, color: '#1B85FF' }}>Average / order</h6>
         </div>
         <div id="order-chart">

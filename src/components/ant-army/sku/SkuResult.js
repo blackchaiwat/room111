@@ -41,6 +41,7 @@ const SkuResult = () => {
 
     const [criteria, setCriteria] = useState({
         producttype: 'all',
+        itemtype: 'all',
         keyword: '',
     })
 
@@ -103,6 +104,7 @@ const SkuResult = () => {
                 ),
                 no: i + 1,
                 productname: m?.productname || '',
+                itemtype: m?.itemtype || '',
                 sku: m?.sku || '',
                 remark: m?.remark || '',
                 model: masterModel.find((f) => f.modelcode === m.modelcode)?.modelname || m.modelcode,
@@ -119,6 +121,7 @@ const SkuResult = () => {
             page: 1,
             itemperpage: 10000,
             searchproducttype: _criteria?.producttype === 'all' ? "" : _criteria?.producttype || '',
+            searchitemtype: _criteria?.itemtype === 'all' ? "" : _criteria?.itemtype || '',
             searchtext: _criteria?.keyword || '',
         }
 
@@ -145,6 +148,7 @@ const SkuResult = () => {
     const onClickExport = async () => {
         const formValue = {
             searchproducttype: criteria?.producttype === 'all' ? "" : criteria?.producttype || '',
+            searchitemtype: criteria?.itemtype === 'all' ? "" : criteria?.itemtype || '',
             searchtext: criteria?.keyword || '',
             productid: idSelect
         }
@@ -249,6 +253,26 @@ const SkuResult = () => {
                             onChange={() => onChangeCriteria('producttype', 'P')}
                         />
                     </div>
+
+                    <div className='box-filter gap-3 mt-3'>
+                        <BoxFilter
+                            text='All'
+                            isActive={criteria.itemtype === 'all'}
+                            onChange={() => onChangeCriteria('itemtype', 'all')}
+                        />
+
+                        <BoxFilter
+                            text='Product'
+                            isActive={criteria.itemtype === 'Product'}
+                            onChange={() => onChangeCriteria('itemtype', 'Product')}
+                        />
+
+                        <BoxFilter 
+                            text='Bundle'
+                            isActive={criteria.itemtype === 'Bundle'}
+                            onChange={() => onChangeCriteria('itemtype', 'Bundle')}
+                        />
+                    </div>
                 </Col>
                 <Col md="12" lg="6" >
                     <div className="pull-right">
@@ -305,6 +329,8 @@ const SkuResult = () => {
                                     }
                                     persistTableHead
                                     paginationResetDefaultPage={resetPagination}
+                                    paginationPerPage={30}
+                                    paginationRowsPerPageOptions={[10, 30, 50, 100]}
                                 />
                             </div>
                         </CardBody>
@@ -347,6 +373,14 @@ const columns = (
         selector: (row) => row["sku"],
         sortable: true,
         center: false,
+        wrap: true,
+        minWidth: "200px",
+    },
+    {
+        name: "Type",
+        selector: (row) => row["itemtype"],
+        sortable: true,
+        center: true,
         wrap: true,
         minWidth: "200px",
     },
