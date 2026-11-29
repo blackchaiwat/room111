@@ -50,17 +50,17 @@ const filterList = [
     {
         title: 'Order Channel',
         name: 'channels',
-        list: channels
+        list: []
     },
     {
         title: 'Repeact purchase',
         name: 'repeacts',
-        list: repeacts
+        list: []
     },
     {
         title: 'Spending',
         name: 'spendings',
-        list: spendings
+        list: []
     },
     {
         title: 'Warehouse',
@@ -98,6 +98,9 @@ const OrderResult = () => {
     const [dataEdit, setDataEdit] = useState({});
     const [openEdit, setOpenEdit] = useState(false);
 
+    const [channels, setChannels] = useState([]);
+    const [repeacts, setRepeacts] = useState([]);
+    const [spendings, setSpendings] = useState([]);
     const [warehouses, setWarehouses] = useState([]);
     const [statusTransfers, setStatusTransfers] = useState([]);
     const [statusPayment, setStatusPayment] = useState([]);
@@ -108,6 +111,15 @@ const OrderResult = () => {
 
     const getMasterData = async () => {
         const res = await getOrderMaster({});
+        setChannels(
+            (res?.data?.channels || []).map((m) => ({ id: m, name: m }))
+        );
+        setRepeacts(
+            (res?.data?.repeatpurchases || []).map((m) => ({ id: m.label, name: m.label, min: m.min, max: m.max }))
+        );
+        setSpendings(
+            (res?.data?.spendings || []).map((m) => ({ id: m.label, name: m.label, begin: m.begin, end: m.end }))
+        );
         setWarehouses(
             (res?.data?.warehouses || []).map((m) => ({ id: m, name: m }))
         );
@@ -166,8 +178,8 @@ const OrderResult = () => {
             filterend: filterDate?.endDate || '',
             keyword: _criteria?.keyword || '',
             orderchannel: _criteria.channels.map((m) => m.id) || '',
-            repeactpurchase: _criteria.repeacts.map((m) => m.id) || '',
-            spending: _criteria.spendings.map((m) => m.id) || '',
+            repeatpurchases: _criteria.repeacts,
+            spendings: _criteria.spendings,
             warehouse: _criteria.warehouses.map((m) => m.id) || '',
             deliverystatus: _criteria.statusTransfers.map((m) => m.id) || '',
             paymentstatus: _criteria.statusPayments.map((m) => m.id) || '',
@@ -302,7 +314,10 @@ const OrderResult = () => {
                                                             labelKey="name"
                                                             multiple
                                                             options={
-                                                                item.name === "warehouses" ? warehouses
+                                                                item.name === "channels" ? channels
+                                                                : item.name === "repeacts" ? repeacts
+                                                                : item.name === "spendings" ? spendings
+                                                                : item.name === "warehouses" ? warehouses
                                                                 : item.name === "statusTransfers" ? statusTransfers
                                                                 : item.name === "statusPayments" ? statusPayment
                                                                 : item.list
